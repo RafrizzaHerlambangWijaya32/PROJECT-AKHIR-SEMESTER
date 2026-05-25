@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="id" data-bs-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Antrean Barang 505</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+    <style>
+        body { font-family: 'Inter', sans-serif; transition: background-color 0.3s, color 0.3s; }
+        .navbar-custom { border-bottom: 1px solid rgba(255,255,255,0.1); }
+        [data-bs-theme="light"] .navbar-custom { border-bottom: 1px solid rgba(0,0,0,0.1); }
+        .card-custom { border-radius: 12px; }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar navbar-expand-lg navbar-custom bg-body-tertiary py-3">
+        <div class="container d-flex flex-column flex-sm-row justify-content-between align-items-start align-items-sm-center gap-2">
+            <div>
+                <a class="navbar-brand fw-bold text-warning mb-0" href="#"><i class="bi bi-box-seam me-2"></i>ANTREAN BARANG 505</a>
+                <div class="small text-secondary mt-1">
+                    <i class="bi bi-calendar3 me-1"></i> {{ now|date:"l, d F Y" }} | <i class="bi bi-clock me-1"></i> <span id="liveClock">{{ now|date:"H:i:s" }}</span>
+                </div>
+            </div>
+            <button class="btn btn-outline-secondary btn-sm" id="themeToggle">
+                <i class="bi bi-moon-stars" id="themeIcon"></i>
+            </button>
+        </div>
+    </nav>
+
+    <div class="container my-5">
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="card card-custom p-4 shadow-sm bg-body-tertiary border-0">
+                    <h5 class="fw-bold mb-4"><i class="bi bi-plus-circle-fill text-warning me-2"></i>TAMBAH ANTREAN</h5>
+                    <form method="POST">
+                        {% csrf_token %}
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold text-secondary">NAMA PELANGGAN</label>
+                            <input type="text" name="nama" class="form-control bg-body border-secondary-subtle" placeholder="Masukkan nama" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold text-secondary">DETAIL BARANG</label>
+                            <input type="text" name="barang" class="form-control bg-body border-secondary-subtle" placeholder="Contoh: Laptop ASUS, Sepatu" required>
+                        </div>
+                        <div class="mb-4">
+                            <label class="form-label small fw-semibold text-secondary">TANGGAL AMBIL</label>
+                            <input type="date" name="tanggal" class="form-control bg-body border-secondary-subtle" required>
+                        </div>
+                        <button type="submit" class="btn btn-warning w-100 fw-bold py-2">TAMBAH KE ANTREAN</button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="col-md-8">
+                <div class="card card-custom p-4 shadow-sm bg-body-tertiary border-0 mb-4">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5 class="fw-bold mb-0"><i class="bi bi-clock-history text-warning me-2"></i>ANTREAN AKTIF</h5>
+                        <span class="badge bg-warning text-dark fw-bold px-3 py-2 rounded-pill">{{ aktif_count }} Orang</span>
+                    </div>
+                    
+                    <div class="table-responsive">
+                        <table class="table align-middle">
+                            <thead>
+                                <tr class="text-secondary small">
+                                    <th>NAMA</th>
+                                    <th>DETAIL BARANG</th>
+                                    <th>TANGGAL AMBIL</th>
+                                    <th class="text-end">AKSI</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for item in antrian_aktif %}
+                                <tr>
+                                    <td class="fw-bold">{{ item.nama_pelanggan }}</td>
+                                    <td>{{ item.detail_barang }}</td>
+                                    <td><span class="badge bg-secondary-subtle text-body">{{ item.tanggal_ambil }}</span></td>
+                                    <td class="text-end">
+                                        <a href="{% url 'edit_antrian' item.pk %}" class="btn btn-sm btn-outline-info me-1"><i class="bi bi-pencil-square"></i></a>
+                                        <a href="{% url 'ambil_barang' item.pk %}" class="btn btn-sm btn-success fw-bold"><i class="bi bi-check-lg me-1"></i>Selesai</a>
+                                    </td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="4" class="text-center text-secondary py-4">Belum ada antrean barang aktif saat ini.</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="card card-custom p-4 shadow-sm bg-body-tertiary border-0">
+                    <h5 class="fw-bold mb-3 text-secondary"><i class="bi bi-check2-all me-2"></i>RIWAYAT PENGAMBILAN</h5>
+                    <div class="table-responsive">
+                        <table class="table align-middle table-sm">
+                            <thead>
+                                <tr class="text-secondary small">
+                                    <th>NAMA</th>
+                                    <th>BARANG</th>
+                                    <th>WAKTU SELESAI</th>
+                                    <th class="text-end">AKSI</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for riwayat in semua_riwayat %}
+                                <tr class="table-active">
+                                    <td class="text-secondary text-decoration-line-through">{{ riwayat.nama_pelanggan }}</td>
+                                    <td class="text-secondary text-decoration-line-through">{{ riwayat.barang }}</td>
+                                    <td class="small text-secondary">{{ riwayat.tanggal_pengambilan|date:"d M Y H:i" }}</td>
+                                    <td class="text-end">
+                                        <a href="{% url 'hapus_riwayat' riwayat.pk %}" class="btn btn-sm btn-link text-danger p-0"><i class="bi bi-trash"></i></a>
+                                    </td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="4" class="text-center text-secondary py-3 small">Belum ada riwayat transaksi.</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const themeToggle = document.getElementById('themeToggle');
+        const themeIcon = document.getElementById('themeIcon');
+        const html = document.documentElement;
+
+        // Logika Ganti Tema
+        themeToggle.addEventListener('click', () => {
+            if (html.getAttribute('data-bs-theme') === 'dark') {
+                html.setAttribute('data-bs-theme', 'light');
+                themeIcon.className = 'bi bi-sun-fill';
+            } else {
+                html.setAttribute('data-bs-theme', 'dark');
+                themeIcon.className = 'bi bi-moon-stars';
+            }
+        });
+
+        // Logika Jam Bergerak Real-Time
+        function updateClock() {
+            const now = new Date();
+            const hours = String(now.getHours()).padStart(2, '0');
+            const minutes = String(now.getMinutes()).padStart(2, '0');
+            const seconds = String(now.getSeconds()).padStart(2, '0');
+            
+            const clockElement = document.getElementById('liveClock');
+            if (clockElement) {
+                clockElement.textContent = `${hours}:${minutes}:${seconds}`;
+            }
+        }
+        // Jalankan pembaruan waktu setiap 1 detik
+        setInterval(updateClock, 1000);
+    </script>
+</body>
+</html>

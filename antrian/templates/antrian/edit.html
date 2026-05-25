@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Antrean</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body { background-color: #0b0e14; color: #e1e1e1; font-family: 'Inter', sans-serif; }
+        .card-custom { background-color: #161b22; border: 1px solid #30363d; border-radius: 12px; margin-top: 50px; }
+        .form-control { background-color: #0d1117; border: 1px solid #30363d; color: white; padding: 12px; }
+        .form-control:focus { background-color: #0d1117; color: white; border-color: #ffc107; box-shadow: none; }
+    </style>
+</head>
+<body>
+    <div class="container d-flex justify-content-center">
+        <div class="card-custom p-4 col-md-5 shadow-lg">
+            <h5 class="fw-bold mb-4">EDIT <span class="text-warning">ANTREAN</span></h5>
+            <form method="POST">
+                {% csrf_token %}
+                <div class="mb-3">
+                    <label class="small text-secondary mb-1">NAMA PENGAMBIL</label>
+                    <input type="text" name="nama" class="form-control" value="{{ item.nama_pelanggan }}" required>
+                </div>
+                <div class="mb-3">
+                    <label class="small text-secondary mb-1">DETAIL BARANG</label>
+                    <input type="text" name="barang" class="form-control" value="{{ item.detail_barang }}" required>
+                </div>
+                <div class="mb-4">
+                    <label class="small text-secondary mb-1">TANGGAL AMBIL</label>
+                    <input type="date" name="tanggal" class="form-control" value="{{ item.tanggal_ambil|date:'Y-m-d' }}" required>
+                </div>
+                <button type="submit" class="btn btn-warning w-100 fw-bold py-2 mb-2">SIMPAN PERUBAHAN</button>
+                <a href="{% url 'index' %}" class="btn btn-link w-100 text-secondary text-decoration-none d-block text-center">Batal</a>
+            </form>
+        </div>
+    </div>
+</body>
+</html>
