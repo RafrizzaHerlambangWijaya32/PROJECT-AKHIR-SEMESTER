@@ -1,54 +1,66 @@
 from django.shortcuts import render, redirect, get_object_or_404
-from django.utils import timezone
-from .models import Antrian, RiwayatAntrian
+from .models import Antrian
 
-def index(request):
-    if request.method == "POST":
-        nama = request.POST.get('nama')
-        barang = request.POST.get('barang')
-        tanggal = request.POST.get('tanggal')
-        
-        Antrian.objects.create(
-            nama_pelanggan=nama,
-            detail_barang=barang,
-            tanggal_ambil=tanggal
-        )
-        return redirect('index')
+# Variabel pengingat untuk mereset nomor antrean ke 1
+RESET_NOMOR_FLAG = False
 
-    antrian_aktif = Antrian.objects.all().order_by('tanggal_ambil')
-    semua_riwayat = RiwayatAntrian.objects.all().order_by('-tanggal_pengambilan')
+def monitor_view(request):
+    global RESET_NOMOR_FLAG
     
-    context = {
-        'antrian_aktif': antrian_aktif,
-        'semua_riwayat': semua_riwayat,
-        'aktif_count': antrian_aktif.count(),
-        'now': timezone.now(),
-    }
-    return render(request, 'antrian/index.html', context)
-
-def ambil_barang(request, pk):
-    item = get_object_or_404(Antrian, pk=pk)
-    RiwayatAntrian.objects.create(
-        nama_pelanggan=item.nama_pelanggan,
-        barang=item.detail_barang,
-        tanggal_pengambilan=timezone.now()
-    )
-    item.delete()
-    return redirect('index')
-
-def hapus_riwayat(request, pk):
-    item = get_object_or_404(RiwayatAntrian, pk=pk)
-    item.delete()
-    return redirect('index')
-
-def edit_antrian(request, pk):
-    item = get_object_or_404(Antrian, pk=pk)
     if request.method == "POST":
-        item.nama_pelanggan = request.POST.get('nama')
-        item.detail_barang = request.POST.get('barang')
-        item.tanggal_ambil = request.POST.get('tanggal')
+        input_nama = request.POST.get('nama_pelanggan')
+        input_barang = request.POST.get('nama_barang')
+        input_tanggal = request.POST.get('tanggal')
+
+        if input_nama and input_barang and input_tanggal:
+            
+            # Logika Penomoran Cerdas
+            if RESET_NOMOR_FLAG:
+                nomor_baru = 1  # Kembali ke #001
+                RESET_NOMOR_FLAG = False  # Matikan pengingat setelah dipakai
+            else:
+                last_item = Antrian.objects.order_by('-id').first()
+                nomor_baru = (last_item.nomor_antrian + 1) if last_item else 1
+
+            # Simpan data
+            Antrian.objects.create(
+                nomor_antrian=nomor_baru,
+                nama_pelanggan=input_nama.strip(),
+                nama_barang=input_barang.strip(),
+                tanggal=input_tanggal
+            )
+        return redirect('monitor')
+
+    data_antrian = Antrian.objects.exclude(status='Selesai').order_by('id')
+    total_selesai = Antrian.objects.filter(status='Selesai').count()
+
+    return render(request, 'antrian/index.html', {
+        'data_antrian': data_antrian,
+        'total_selesai': total_selesai
+    })
+
+def edit_view(request, item_id):
+    item = get_object_or_404(Antrian, id=item_id)
+    if request.method == "POST":
+        item.nama_pelanggan = request.POST.get('nama_pelanggan').strip()
+        item.nama_barang = request.POST.get('nama_barang').strip()
+        item.tanggal = request.POST.get('tanggal')
         item.save()
-        return redirect('index')
-        
-    context = {'item': item}
-    return render(request, 'antrian/edit.html', context)
+        return redirect('monitor')
+    return render(request, 'antrian/edit.html', {'item': item})
+
+def selesai_view(request, item_id):
+    item = get_object_or_404(Antrian, id=item_id)
+    item.status = 'Selesai'
+    item.save()
+    return redirect('monitor')
+
+def reset_selesai_view(request):
+    Antrian.objects.filter(status='Selesai').delete()
+    return redirect('monitor')
+
+# FUNGSI BARU: Mengaktifkan reset nomor ke #001 untuk input berikutnya
+def reset_nomor_view(request):
+    global RESET_NOMOR_FLAG
+    RESET_NOMOR_FLAG = True
+    return redirect('monitor')

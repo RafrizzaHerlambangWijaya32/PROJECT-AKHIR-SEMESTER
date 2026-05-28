@@ -1,162 +1,282 @@
 <!DOCTYPE html>
-<html lang="id" data-bs-theme="dark">
+<html lang="id">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Antrean Barang 505</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+    
+    <meta name="theme-color" content="#020617">
+    <meta name="color-scheme" content="dark">
+    
+    <title>ANTREAN BARANG 505</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <style>
-        body { font-family: 'Inter', sans-serif; transition: background-color 0.3s, color 0.3s; }
-        .navbar-custom { border-bottom: 1px solid rgba(255,255,255,0.1); }
-        [data-bs-theme="light"] .navbar-custom { border-bottom: 1px solid rgba(0,0,0,0.1); }
-        .card-custom { border-radius: 12px; }
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+        
+        /* FIX KEDIPAN PUTIH: Warnai kanvas dasar HTML menjadi gelap gulita */
+        html { background-color: #020617; }
+        
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background: radial-gradient(circle at top right, #0f172a, #020617); }
+        .jnt-red { background-color: #e51b24; }
+        .jnt-text { color: #e51b24; }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #020617; }
+        ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #e51b24; }
     </style>
 </head>
-<body>
+<body class="text-slate-300 min-h-screen flex flex-col justify-between">
 
-    <nav class="navbar navbar-expand-lg navbar-custom bg-body-tertiary py-3">
-        <div class="container d-flex flex-column flex-sm-row justify-content-between align-items-start align-items-sm-center gap-2">
-            <div>
-                <a class="navbar-brand fw-bold text-warning mb-0" href="#"><i class="bi bi-box-seam me-2"></i>ANTREAN BARANG 505</a>
-                <div class="small text-secondary mt-1">
-                    <i class="bi bi-calendar3 me-1"></i> {{ now|date:"l, d F Y" }} | <i class="bi bi-clock me-1"></i> <span id="liveClock">{{ now|date:"H:i:s" }}</span>
+    <nav class="bg-[#0b1329]/80 backdrop-blur-md border-b border-slate-800 sticky top-0 z-50 shadow-xl">
+        <div class="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center whitespace-nowrap">
+            <div class="flex items-center space-x-3">
+                <div class="w-10 h-10 rounded-xl jnt-red flex items-center justify-center shadow-lg shadow-red-600/20">
+                    <i class="fas fa-box-open text-xl text-white"></i>
+                </div>
+                <div>
+                    <h1 class="text-xl font-extrabold tracking-tight text-white leading-none">ANTREAN BARANG</h1>
                 </div>
             </div>
-            <button class="btn btn-outline-secondary btn-sm" id="themeToggle">
-                <i class="bi bi-moon-stars" id="themeIcon"></i>
-            </button>
+            
+            <div class="flex items-center space-x-4">
+                <div class="hidden md:flex items-center space-x-2 text-xs font-semibold text-slate-400 bg-slate-900/60 px-4 py-2 rounded-xl border border-slate-800 shadow-inner">
+                    <i class="fas fa-calendar text-red-500 mr-1"></i> {% now "d M Y" %} 
+                    <span class="text-slate-600 mx-2">|</span>
+                    <i class="fas fa-clock text-yellow-500 mr-1"></i> <span class="text-yellow-400 font-mono" id="realtimeClock">00:00:00 WIB</span>
+                </div>
+                <button onclick="toggleFullScreen()" class="w-9 h-9 rounded-xl bg-slate-800/50 flex items-center justify-center text-slate-400 hover:text-white border border-slate-700 transition" title="Layar Penuh">
+                    <i id="fullscreenIcon" class="fas fa-expand text-sm"></i>
+                </button>
+            </div>
         </div>
     </nav>
 
-    <div class="container my-5">
-        <div class="row g-4">
-            <div class="col-md-4">
-                <div class="card card-custom p-4 shadow-sm bg-body-tertiary border-0">
-                    <h5 class="fw-bold mb-4"><i class="bi bi-plus-circle-fill text-warning me-2"></i>TAMBAH ANTREAN</h5>
-                    <form method="POST">
-                        {% csrf_token %}
-                        <div class="mb-3">
-                            <label class="form-label small fw-semibold text-secondary">NAMA PELANGGAN</label>
-                            <input type="text" name="nama" class="form-control bg-body border-secondary-subtle" placeholder="Masukkan nama" required>
+    <div class="max-w-7xl w-full mx-auto px-6 py-8 flex-grow grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        
+        <div class="lg:col-span-4 flex flex-col gap-6 w-full">
+            <div class="bg-[#0b1329] rounded-2xl border border-slate-800/80 shadow-2xl p-6 relative overflow-hidden transition-all duration-300 hover:border-slate-700">
+                <div class="flex items-center justify-between mb-6">
+                    <h2 class="text-base font-bold text-white tracking-wide uppercase">Input Antrean</h2>
+                    <i class="fas fa-keyboard text-slate-600 text-lg"></i>
+                </div>
+
+                <form method="POST" action="" id="formTambah" class="space-y-4">
+                    {% csrf_token %}
+                    <div>
+                        <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1.5">Nama Pengambil</label>
+                        <div class="relative">
+                            <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-500 text-sm"><i class="fas fa-user"></i></span>
+                            <input type="text" id="inputNama" name="nama_pelanggan" placeholder="Nama lengkap" required class="w-full pl-10 pr-4 py-2.5 bg-[#040814] border border-slate-800 rounded-xl focus:border-red-600 focus:ring-1 focus:ring-red-600 outline-none font-medium transition text-white placeholder-slate-600 text-sm shadow-inner">
                         </div>
-                        <div class="mb-3">
-                            <label class="form-label small fw-semibold text-secondary">DETAIL BARANG</label>
-                            <input type="text" name="barang" class="form-control bg-body border-secondary-subtle" placeholder="Contoh: Laptop ASUS, Sepatu" required>
+                    </div>
+
+                    <div>
+                        <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1.5">Detail Barang</label>
+                        <div class="relative">
+                            <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-500 text-sm"><i class="fas fa-box"></i></span>
+                            <input type="text" id="inputBarang" name="nama_barang" placeholder="Contoh: Paket, Dokumen" required class="w-full pl-10 pr-4 py-2.5 bg-[#040814] border border-slate-800 rounded-xl focus:border-red-600 focus:ring-1 focus:ring-red-600 outline-none font-medium transition text-white placeholder-slate-600 text-sm shadow-inner">
                         </div>
-                        <div class="mb-4">
-                            <label class="form-label small fw-semibold text-secondary">TANGGAL AMBIL</label>
-                            <input type="date" name="tanggal" class="form-control bg-body border-secondary-subtle" required>
+                    </div>
+
+                    <div>
+                        <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1.5">Tanggal Berkas</label>
+                        <div class="relative">
+                            <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-500 text-sm"><i class="fas fa-calendar-alt"></i></span>
+                            <input type="date" id="inputTanggal" name="tanggal" required class="w-full pl-10 pr-4 py-2.5 bg-[#040814] border border-slate-800 rounded-xl focus:border-red-600 focus:ring-1 focus:ring-red-600 outline-none font-medium transition text-white text-sm shadow-inner" style="color-scheme: dark;">
                         </div>
-                        <button type="submit" class="btn btn-warning w-100 fw-bold py-2">TAMBAH KE ANTREAN</button>
-                    </form>
+                    </div>
+
+                    <button type="submit" class="w-full jnt-red hover:bg-red-700 text-white font-bold py-3 rounded-xl transition-all duration-200 mt-2 flex justify-center items-center uppercase tracking-wider text-xs shadow-lg shadow-red-900/30 active:scale-[0.98]">
+                        <i class="fas fa-check-circle mr-2 text-sm"></i> Tambah ke Antrean
+                    </button>
+                </form>
+            </div>
+
+            <div class="bg-[#0b1329] rounded-2xl border border-slate-800/80 p-5 grid grid-cols-2 gap-4">
+                <div class="bg-[#040814] p-4 rounded-xl border border-slate-900 shadow-inner flex flex-col justify-between">
+                    <div class="flex justify-between items-start">
+                        <span class="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Menunggu</span>
+                        <a href="{% url 'reset_nomor' %}" onclick="konfirmasiResetNomor(event, this.href)" class="text-[9px] font-bold text-blue-500 hover:text-blue-400 hover:bg-blue-500/20 uppercase tracking-wider bg-blue-500/10 px-2 py-0.5 rounded border border-blue-500/20 transition-colors">Reset No.</a>
+                    </div>
+                    <h3 class="text-2xl font-black text-amber-500 mt-1 font-mono">{{ data_antrian|length }}</h3>
+                </div>
+                <div class="bg-[#040814] p-4 rounded-xl border border-slate-900 shadow-inner flex flex-col justify-between">
+                    <div class="flex justify-between items-start">
+                        <span class="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Selesai</span>
+                        <a href="{% url 'reset_antrian' %}" onclick="konfirmasiResetSelesai(event, this.href)" class="text-[9px] font-bold text-red-500 hover:text-red-400 uppercase tracking-wider">Hapus</a>
+                    </div>
+                    <h3 class="text-2xl font-black text-green-500 mt-1 font-mono">{{ total_selesai }}</h3>
                 </div>
             </div>
 
-            <div class="col-md-8">
-                <div class="card card-custom p-4 shadow-sm bg-body-tertiary border-0 mb-4">
-                    <div class="d-flex justify-content-between align-items-center mb-3">
-                        <h5 class="fw-bold mb-0"><i class="bi bi-clock-history text-warning me-2"></i>ANTREAN AKTIF</h5>
-                        <span class="badge bg-warning text-dark fw-bold px-3 py-2 rounded-pill">{{ aktif_count }} Orang</span>
+            <div class="bg-[#0b1329] rounded-2xl border border-slate-800/80 p-5 relative overflow-hidden">
+                <div class="absolute -right-6 -bottom-6 text-slate-800/20 text-7xl"><i class="fas fa-headset"></i></div>
+                <h4 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2 flex items-center">
+                    <i class="fas fa-circle text-red-500 text-[6px] mr-2 animate-pulse"></i>Pusat Bantuan Loket
+                </h4>
+                <p class="text-[11px] text-slate-500 leading-relaxed font-medium">Jika terjadi kendala sinkronisasi data atau gangguan sistem, hubungi Tim IT eksternal di nomor ekstensi internal 505.</p>
+            </div>
+        </div>
+
+        <div class="lg:col-span-8 w-full">
+            <div class="bg-[#0b1329] rounded-2xl shadow-2xl border border-slate-800/80 h-full flex flex-col overflow-hidden transition-all duration-300 hover:border-slate-700">
+                
+                <div class="p-5 bg-[#040814]/40 border-b border-slate-800/60 flex flex-col sm:flex-row justify-between items-center gap-4">
+                    <div class="flex items-center space-x-2">
+                        <div class="w-2 h-2 rounded-full jnt-red"></div>
+                        <h2 class="text-sm font-bold text-white uppercase tracking-wider">Daftar Proses Pengambilan</h2>
                     </div>
                     
-                    <div class="table-responsive">
-                        <table class="table align-middle">
-                            <thead>
-                                <tr class="text-secondary small">
-                                    <th>NAMA</th>
-                                    <th>DETAIL BARANG</th>
-                                    <th>TANGGAL AMBIL</th>
-                                    <th class="text-end">AKSI</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {% for item in antrian_aktif %}
-                                <tr>
-                                    <td class="fw-bold">{{ item.nama_pelanggan }}</td>
-                                    <td>{{ item.detail_barang }}</td>
-                                    <td><span class="badge bg-secondary-subtle text-body">{{ item.tanggal_ambil }}</span></td>
-                                    <td class="text-end">
-                                        <a href="{% url 'edit_antrian' item.pk %}" class="btn btn-sm btn-outline-info me-1"><i class="bi bi-pencil-square"></i></a>
-                                        <a href="{% url 'ambil_barang' item.pk %}" class="btn btn-sm btn-success fw-bold"><i class="bi bi-check-lg me-1"></i>Selesai</a>
-                                    </td>
-                                </tr>
-                                {% empty %}
-                                <tr>
-                                    <td colspan="4" class="text-center text-secondary py-4">Belum ada antrean barang aktif saat ini.</td>
-                                </tr>
-                                {% endfor %}
-                            </tbody>
-                        </table>
+                    <div class="relative w-full sm:w-64">
+                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-600 text-sm"><i class="fas fa-search"></i></div>
+                        <input type="text" id="searchInput" onkeyup="cariData()" placeholder="Cari nama pengambil..." class="w-full pl-9 pr-4 py-2 border border-slate-800 rounded-xl bg-[#040814] text-xs focus:border-red-600 outline-none font-medium transition text-white placeholder-slate-600 shadow-inner">
                     </div>
                 </div>
 
-                <div class="card card-custom p-4 shadow-sm bg-body-tertiary border-0">
-                    <h5 class="fw-bold mb-3 text-secondary"><i class="bi bi-check2-all me-2"></i>RIWAYAT PENGAMBILAN</h5>
-                    <div class="table-responsive">
-                        <table class="table align-middle table-sm">
-                            <thead>
-                                <tr class="text-secondary small">
-                                    <th>NAMA</th>
-                                    <th>BARANG</th>
-                                    <th>WAKTU SELESAI</th>
-                                    <th class="text-end">AKSI</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {% for riwayat in semua_riwayat %}
-                                <tr class="table-active">
-                                    <td class="text-secondary text-decoration-line-through">{{ riwayat.nama_pelanggan }}</td>
-                                    <td class="text-secondary text-decoration-line-through">{{ riwayat.barang }}</td>
-                                    <td class="small text-secondary">{{ riwayat.tanggal_pengambilan|date:"d M Y H:i" }}</td>
-                                    <td class="text-end">
-                                        <a href="{% url 'hapus_riwayat' riwayat.pk %}" class="btn btn-sm btn-link text-danger p-0"><i class="bi bi-trash"></i></a>
-                                    </td>
-                                </tr>
-                                {% empty %}
-                                <tr>
-                                    <td colspan="4" class="text-center text-secondary py-3 small">Belum ada riwayat transaksi.</td>
-                                </tr>
-                                {% endfor %}
-                            </tbody>
-                        </table>
-                    </div>
+                <div class="overflow-x-auto max-h-[515px] flex-grow">
+                    <table class="w-full text-left border-collapse" id="tabelAntrean">
+                        <thead class="sticky top-0 bg-[#040814] z-10 border-b border-slate-800">
+                            <tr class="text-slate-500 text-[10px] uppercase tracking-wider font-bold">
+                                <th class="p-4 pl-6 text-center w-16">No.</th>
+                                <th class="p-4">Informasi Pengirim / Barang</th>
+                                <th class="p-4 hidden md:table-cell">Tanggal Masuk</th>
+                                <th class="p-4 text-center">Status</th>
+                                <th class="p-4 pr-6 text-right">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-900">
+                            {% for item in data_antrian %}
+                            <tr class="hover:bg-slate-900/40 transition-colors duration-150 baris-data group">
+                                <td class="p-4 pl-6 text-center">
+                                    <div class="inline-flex items-center justify-center w-9 h-9 rounded-lg bg-slate-800/50 border border-slate-700/50 shadow-inner group-hover:border-slate-600 transition">
+                                        <span class="text-xs font-mono font-black text-slate-400 group-hover:text-white transition">
+                                            #{{ item.nomor_antrian|stringformat:"03d" }}
+                                        </span>
+                                    </div>
+                                </td>
+                                <td class="p-4">
+                                    <div class="font-semibold text-white text-sm group-hover:text-red-500 transition-colors nama-kolom">{{ item.nama_pelanggan }}</div>
+                                    <div class="text-xs text-slate-500 mt-1 font-medium flex items-center">
+                                        <i class="fas fa-box text-slate-700 mr-1.5 text-[10px]"></i>{{ item.nama_barang }}
+                                    </div>
+                                </td>
+                                <td class="p-4 hidden md:table-cell">
+                                    <div class="text-xs font-semibold text-slate-400 font-mono">{{ item.tanggal|date:"d M Y" }}</div>
+                                </td>
+                                <td class="p-4 text-center">
+                                    <span class="inline-flex items-center bg-amber-500/5 text-amber-500 border border-amber-500/10 py-1 px-3 rounded-full text-[9px] font-bold uppercase tracking-wider">
+                                        <span class="w-1 h-1 rounded-full bg-amber-500 mr-1.5 animate-pulse"></span>Proses
+                                    </span>
+                                </td>
+                                <td class="p-4 pr-6 text-right whitespace-nowrap space-x-1.5">
+                                    <a href="{% url 'edit_antrian' item.id %}" class="w-8 h-8 bg-blue-500/10 text-blue-400 border border-blue-500/20 hover:bg-blue-600 hover:text-white rounded-lg text-xs transition-all duration-150 inline-flex items-center justify-center active:scale-90" title="Ubah Data"><i class="fas fa-edit"></i></a>
+                                    <a href="{% url 'selesai_antrian' item.id %}" onclick="konfirmasiSelesai(event, this.href)" class="w-8 h-8 bg-green-500/10 text-green-400 border border-green-500/20 hover:bg-green-600 hover:text-white rounded-lg text-xs transition-all duration-150 inline-flex items-center justify-center active:scale-90" title="Selesai"><i class="fas fa-check"></i></a>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="5" class="p-16 text-center text-slate-600">
+                                    <div class="w-12 h-12 bg-slate-900 rounded-2xl flex items-center justify-center mx-auto mb-3 border border-slate-800"><i class="fas fa-folder-open text-lg text-slate-700"></i></div>
+                                    <p class="font-bold text-sm text-slate-400">Belum Ada Antrean</p>
+                                    <p class="text-[11px] text-slate-600 mt-0.5">Seluruh berkas antrean aktif akan muncul di sini.</p>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
                 </div>
-
             </div>
         </div>
     </div>
 
-    <script>
-        const themeToggle = document.getElementById('themeToggle');
-        const themeIcon = document.getElementById('themeIcon');
-        const html = document.documentElement;
+    <footer class="w-full text-center py-4 border-t border-slate-900 bg-[#020617] z-10">
+        <p class="text-[9px] font-bold text-slate-600 uppercase tracking-widest">&copy; 2026 ANTREAN BARANG 505 • ENTERPRISE MANAGEMENT SYSTEM</p>
+    </footer>
 
-        // Logika Ganti Tema
-        themeToggle.addEventListener('click', () => {
-            if (html.getAttribute('data-bs-theme') === 'dark') {
-                html.setAttribute('data-bs-theme', 'light');
-                themeIcon.className = 'bi bi-sun-fill';
-            } else {
-                html.setAttribute('data-bs-theme', 'dark');
-                themeIcon.className = 'bi bi-moon-stars';
-            }
+    <audio id="notifSound" src="https://assets.mixkit.co/active_storage/sfx/2869/2869-preview.mp3"></audio>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('inputTanggal').value = today;
         });
 
-        // Logika Jam Bergerak Real-Time
+        document.getElementById('inputNama').addEventListener('input', function(e) {
+            let val = e.target.value;
+            e.target.value = val.replace(/\b\w/g, char => char.toUpperCase());
+        });
+
+        const inputNama = document.getElementById('inputNama');
+        const inputBarang = document.getElementById('inputBarang');
+        const inputTanggal = document.getElementById('inputTanggal');
+
+        inputNama.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') { e.preventDefault(); inputBarang.focus(); }
+        });
+        inputBarang.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') { e.preventDefault(); inputTanggal.focus(); }
+        });
+
         function updateClock() {
             const now = new Date();
             const hours = String(now.getHours()).padStart(2, '0');
             const minutes = String(now.getMinutes()).padStart(2, '0');
             const seconds = String(now.getSeconds()).padStart(2, '0');
-            
-            const clockElement = document.getElementById('liveClock');
-            if (clockElement) {
-                clockElement.textContent = `${hours}:${minutes}:${seconds}`;
+            let tzName = Intl.DateTimeFormat().resolvedOptions().timeZone;
+            let zoneLabel = "WIB";
+            if (tzName.includes("Makassar") || tzName.includes("Singapore") || tzName.includes("Bali")) zoneLabel = "WITA";
+            else if (tzName.includes("Jayapura") || tzName.includes("Maluku")) zoneLabel = "WIT";
+            document.getElementById('realtimeClock').innerText = `${hours}:${minutes}:${seconds} ${zoneLabel}`;
+        }
+        setInterval(updateClock, 1000); updateClock();
+
+        function toggleFullScreen() {
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen();
+                document.getElementById('fullscreenIcon').classList.replace('fa-expand', 'fa-compress');
+            } else {
+                if (document.exitFullscreen) {
+                    document.exitFullscreen();
+                    document.getElementById('fullscreenIcon').classList.replace('fa-compress', 'fa-expand');
+                }
             }
         }
-        // Jalankan pembaruan waktu setiap 1 detik
-        setInterval(updateClock, 1000);
+
+        function cariData() {
+            let input = document.getElementById("searchInput").value.toLowerCase();
+            let baris = document.getElementsByClassName("baris-data");
+            for (let b of baris) {
+                let nama = b.querySelector(".nama-kolom").innerText.toLowerCase();
+                b.style.display = nama.includes(input) ? "" : "none";
+            }
+        }
+
+        document.getElementById('formTambah').addEventListener('submit', function() { document.getElementById('notifSound').play(); });
+
+        function konfirmasiSelesai(event, url) {
+            event.preventDefault(); 
+            Swal.fire({
+                title: 'Konfirmasi Selesai', text: "Pindahkan data barang ini ke riwayat selesai?", icon: 'question',
+                background: '#0b1329', color: '#fff', showCancelButton: true, confirmButtonColor: '#10b981', cancelButtonColor: '#e51b24', confirmButtonText: 'Ya, Selesai', cancelButtonText: 'Batal'
+            }).then((result) => { if (result.isConfirmed) window.location.href = url; });
+        }
+
+        function konfirmasiResetSelesai(event, url) {
+            event.preventDefault(); 
+            Swal.fire({
+                title: 'Kosongkan Riwayat?', text: "Riwayat barang selesai akan dihapus permanen.", icon: 'warning',
+                background: '#0b1329', color: '#fff', showCancelButton: true, confirmButtonColor: '#e51b24', cancelButtonColor: '#475569', confirmButtonText: 'Hapus Riwayat', cancelButtonText: 'Batal'
+            }).then((result) => { if (result.isConfirmed) window.location.href = url; });
+        }
+
+        function konfirmasiResetNomor(event, url) {
+            event.preventDefault(); 
+            Swal.fire({
+                title: 'Reset Nomor Antrean?', text: "Data TIDAK akan dihapus. Pelanggan yang diinput berikutnya akan mendapat nomor #001.", icon: 'info',
+                background: '#0b1329', color: '#fff', showCancelButton: true, confirmButtonColor: '#3b82f6', cancelButtonColor: '#475569', confirmButtonText: 'Ya, Mulai dari #001', cancelButtonText: 'Batal'
+            }).then((result) => { if (result.isConfirmed) window.location.href = url; });
+        }
     </script>
 </body>
 </html>
